@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>VATSIM Flightboard</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f7f8fb}
+html,body{margin:0;min-height:100%;background:#0b0d11}
+body{min-height:100vh;overflow-x:hidden;display:flex;flex-direction:column}
+.background{position:fixed;inset:0;z-index:0;background-image:url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2400&q=90");background-size:cover;background-position:center 54%;transform:scale(1.015)}
+.shade{position:fixed;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,23,39,.68),rgba(18,27,39,.43) 54%,rgba(24,20,28,.48)),linear-gradient(0deg,rgba(4,13,25,.82),rgba(10,19,30,.34) 55%,rgba(10,19,30,.4))}
+.discord{position:absolute;right:18px;top:16px;z-index:5;color:#f1f3f7;text-decoration:none;border:1px solid rgba(255,255,255,.16);background:rgba(20,28,39,.55);border-radius:8px;padding:8px 13px;font:600 13px ui-monospace,monospace;backdrop-filter:blur(12px)}
+.hero {
+    position: absolute;
+    top: 15px;
+    left: 24px;
+    z-index: 2;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.hero-inner {
+    max-width: none;
+    margin: 0;
+}
+.hero-inner{max-width:1320px;margin:auto}
+h1{font-size:clamp(27px,4vw,40px);line-height:1.1;letter-spacing:-1.2px;margin:0;font-weight:760;text-shadow:0 2px 18px #18233166}
+h1 span{color:#2196ff}
+.hero p{font:12px ui-monospace,monospace;color:#b2c1d2;margin:5px 0 0}
+main{position:relative;z-index:2}
+.landing{max-width:1320px;margin:auto;padding:18px 24px 80px}
+.search-area{position:relative;max-width:760px;margin:0 auto 24px;z-index:4}
+.search-wrap{width:100%;height:58px;display:flex;align-items:center;gap:13px;padding:0 17px;border:1px solid rgba(255,255,255,.19);border-radius:13px;background:rgba(22,27,34,.88);backdrop-filter:blur(18px);box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.search-icon{font-size:25px;color:#8497ad}
+.search-wrap input{width:100%;border:0;outline:0;background:transparent;color:white;font:15px ui-monospace,monospace}
+.search-wrap input::placeholder{color:#8190a3}
+.clear-search{border:0;background:transparent;color:#93a5ba;font-size:23px;cursor:pointer}
+.suggestions{position:absolute;top:64px;left:0;right:0;z-index:10;overflow:hidden;border:1px solid #303944;border-radius:14px;background:#11161d;box-shadow:0 18px 45px #0009;text-align:left}
+.suggestion{width:100%;display:flex;align-items:center;gap:16px;padding:13px 17px;border:0;border-bottom:1px solid #ffffff0d;background:transparent;color:#eef3fa;text-align:left;cursor:pointer}
+.suggestion:last-child{border-bottom:0}
+.suggestion:hover,.suggestion.active{background:#1d2938}
+.suggestion-code{min-width:68px;color:#269cff;font:700 13px ui-monospace,monospace}
+.suggestion-info{display:flex;flex-direction:column;gap:3px}
+.suggestion-info b{font-size:13px}
+.suggestion-info small{color:#8291a3;font-size:12px}
+.suggestion-arrow{margin-left:auto;color:#65768a;font-size:20px}
+.popular-label{margin:23px 0 10px;font:11px ui-monospace,monospace;letter-spacing:1.3px;color:#92a2b6;text-align:center}
+.airport-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px;margin:auto}
+.airport-chips button{border:1px solid rgba(255,255,255,.17);background:rgba(220,229,238,.12);color:rgba(255,255,255,.92);padding:8px 13px;border-radius:22px;font-size:12px;cursor:pointer;backdrop-filter:blur(12px);transition:.18s}
+.airport-chips button:hover{background:rgba(33,150,255,.2);border-color:#278fe0}
+.airport-chips b{color:#8bcaff;font:700 11px ui-monospace,monospace;margin-right:7px}
+.dashboard{width:100%;margin:28px auto 0;text-align:left;padding:18px;border:1px solid #ffffff1c;border-radius:16px;background:rgba(11,14,19,.94);backdrop-filter:blur(18px);box-shadow:0 20px 60px #0007}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid #ffffff12}
+.airport-ident{display:flex;align-items:center;gap:12px;min-width:0}
+.plane-mark{display:grid;place-items:center;width:40px;height:40px;border:1px solid #1d5685;background:#10253a;border-radius:11px;color:#2196ff;font-size:20px}
+.eyebrow{font:11px ui-monospace,monospace;letter-spacing:1px;color:#8194ac}
+.dashboard h2{margin:3px 0 0;font-size:20px;overflow-wrap:anywhere}
+.top-actions{display:flex;gap:8px}
+.action-btn{border:1px solid #303944;background:#151a21;color:#dce4ed;border-radius:8px;padding:9px 12px;font:12px ui-monospace,monospace;cursor:pointer}
+.action-btn:hover{border-color:#258de3;background:#172333}
+.airport-location{display:inline-flex;align-items:center;gap:9px;margin:15px 0;padding:8px 12px;border:1px solid #1b4e78;border-radius:22px;background:#102031;color:#93a9c2;font:13px ui-monospace,monospace}
+.airport-location b{color:#269cff}
+.stats-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:4px 0 17px}
+.stat-card{min-width:0;padding:13px 15px;border:1px solid #262d36;border-radius:12px;background:#171b22}
+.stat-card div{font:11px ui-monospace,monospace;letter-spacing:.5px;color:#8ea1b8;white-space:nowrap}
+.stat-card strong{display:block;margin-top:5px;font:700 25px ui-monospace,monospace;color:#258fff}
+.stat-card .green{color:#24d69a}.stat-card .orange{color:#ff8b35}.stat-card .yellow{color:#ffc12d}.stat-card .muted{color:#8292a7}
+.event-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:0 0 17px;border:1px solid #1d3d5a;border-radius:11px;background:#101923;font-size:13px}
+.event-tag{padding:5px 9px;border-radius:18px;background:#12375a;color:#39a5ff;font:700 10px ui-monospace,monospace}
+.event-strip b{color:#f3f6fa}.event-time{margin-left:auto;color:#8297af;font:11px ui-monospace,monospace}.event-strip.has-event{cursor:pointer;transition:border-color .2s,background .2s}.event-strip.has-event:hover{border-color:#318bd0;background:#132131}.event-strip .event-name{min-width:0}.event-strip .event-time{white-space:nowrap}
+.info-panel{margin:0 0 16px;padding:14px 15px;border:1px solid #252c35;border-radius:12px;background:#15191f}
+.info-panel h3{margin:0 0 12px;color:#91a6bf;font:12px ui-monospace,monospace;letter-spacing:.8px}
+.count-pill{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:12px;background:#173653;color:#39a4ff;font-size:10px}
+.pill-list{display:flex;flex-wrap:wrap;gap:8px}
+.data-pill{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #244968;border-radius:22px;background:#142333;color:#8fb6d9;font:11px ui-monospace,monospace}
+.data-pill b{color:#39b4ff}.data-pill.atc{border-color:#175a4a;background:#10251f;color:#72c7a8}.data-pill.atc b{color:#28d5a0}.data-pill.app{border-color:#66501f;background:#292216;color:#ffc34a}.data-pill.app b{color:#ffb72d}
+.empty{color:#8291a3;font-size:12px}
+.tabs{display:flex;gap:5px;margin:18px 0 12px;padding:4px;width:max-content;max-width:100%;border:1px solid #292f38;border-radius:9px;background:#171b22}
+.tab{padding:8px 12px;border:0;border-radius:7px;background:transparent;color:#8fa0b5;font:11px ui-monospace,monospace;cursor:pointer}
+.tab span{margin-left:7px;color:#aebdd0}
+.tab.active{background:#168cff;color:white}.tab.active span{color:white}
+.table-wrap{overflow-x:auto;border:1px solid #252c35;border-radius:10px;background:#14181e}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th{padding:12px 13px;background:#111820;color:#3a9eff;text-align:left;font:700 10px ui-monospace,monospace;letter-spacing:.8px}
+td{padding:12px 13px;border-top:1px solid #ffffff0d;color:#9aabc0;font:12px ui-monospace,monospace;white-space:nowrap}
+td strong{color:#f0f4f9;font-size:13px}
+.status{display:inline-block;padding:5px 9px;border-radius:16px;background:#4a3714;color:#ffc13c;font:700 10px ui-monospace,monospace}
+.status.airborne{background:#123b30;color:#31d5a1}
+.details-btn{border:0;background:transparent;color:#8da5bf;cursor:pointer;font:11px ui-monospace,monospace}
+.detail-row td{white-space:normal;color:#b7c5d6;background:#10151b;line-height:1.6}
+.updated,.error{font-size:11px;color:#8d9bad;margin:13px 2px 0}
+.error{color:#ffb49d}
+footer{position:relative;z-index:2;padding:15px 10px 20px;text-align:center;color:rgba(255,255,255,.55);font:11px ui-monospace,monospace;text-shadow:0 1px 5px #000}
+[hidden]{display:none!important}
+@media(max-width:800px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.hero{padding:72px 18px 18px}.landing{padding:15px 12px 45px}.dashboard{padding:12px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%}.action-btn{flex:1}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card:last-child{grid-column:span 2}.event-time{margin-left:0;width:100%}.airport-chips{gap:6px}.airport-chips button{font-size:11px;padding:7px 10px}}
+
+.network-bar{position:absolute;top:76px;left:50%;transform:translateX(-50%);z-index:3;width:min(760px,calc(100% - 48px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.network-item{min-width:0;padding:11px 14px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:rgba(15,23,33,.68);backdrop-filter:blur(14px);box-shadow:0 8px 26px #0003}
+.network-label{display:block;color:#9aadc2;font:10px ui-monospace,monospace;letter-spacing:.8px}
+.network-value{display:block;margin-top:5px;color:#f4f7fb;font:700 19px ui-monospace,monospace}
+.network-status{display:flex;align-items:center;gap:7px}
+.network-dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:#f0b44c;box-shadow:0 0 10px currentColor}
+.network-dot.online{background:#25d69a;color:#25d69a}
+.network-dot.offline{background:#ff6464;color:#ff6464}
+.landing{padding-top:clamp(205px,27vh,270px);flex:1}
+footer{position:relative;z-index:2;width:100%;margin-top:auto;padding:24px 16px 18px;text-align:center;color:rgba(210,222,236,.58);font:11px ui-monospace,monospace;letter-spacing:.35px}
+/* Live details and clickable VATSIM entries */
+.network-bar{grid-template-columns:repeat(4,minmax(0,1fr))}
+.click-entry{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.click-entry:hover,.flight-link:hover{color:#65baff;text-decoration:underline}
+.flight-link{padding:0;border:0;background:none;color:#64b8ff;font:700 12px ui-monospace,monospace;cursor:pointer}
+.detail-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px}
+.detail-modal[hidden]{display:none}
+.detail-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(7px)}
+.detail-dialog{position:relative;width:min(560px,100%);max-height:min(78vh,720px);overflow:auto;padding:24px;border:1px solid #ffffff26;border-radius:17px;background:linear-gradient(145deg,#17212d,#0d1219);box-shadow:0 25px 90px #000b}
+.detail-dialog h2{margin:7px 38px 18px 0;font-size:22px;overflow-wrap:anywhere}
+.modal-close{position:absolute;right:15px;top:13px;width:34px;height:34px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff0b;color:#eaf2fc;font-size:23px;cursor:pointer}
+.modal-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.modal-field{min-width:0;padding:12px;border:1px solid #ffffff12;border-radius:10px;background:#ffffff08}
+.modal-field.wide{grid-column:1/-1}
+.modal-field small{display:block;margin-bottom:6px;color:#8298b1;font:10px ui-monospace,monospace;letter-spacing:.7px;text-transform:uppercase}
+.modal-field strong{display:block;color:#edf4fc;font:12px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:560px){
+ .network-bar{top:76px;width:calc(100% - 28px);gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .network-item{padding:9px 8px}
+ .network-label{font-size:8px;letter-spacing:.3px}
+ .network-value{font-size:15px}
+ .landing{padding:clamp(185px,25vh,230px) 12px 45px}
+ .hero{top:14px;left:14px}
+}
+
+
+/* Airline identity and flight phase badges */
+.flight-status{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #ffffff14;border-radius:20px;background:#26313d;color:#c5d3e2;font:700 9px ui-monospace,monospace;letter-spacing:.25px}
+.flight-status:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+.flight-status.gate,.flight-status.onblock{background:#202d3b;color:#b8cce1}
+.flight-status.pushback{background:#392c18;color:#ffc66a}
+.flight-status.departing{background:#3a2818;color:#ffad64}
+.flight-status.enroute{background:#123b30;color:#45d7a8}
+.flight-status.descending{background:#17334b;color:#75c5ff}
+.flight-status.approaching{background:#3b2b4a;color:#d4a3ff}
+.flight-status.landed{background:#1d3b2c;color:#8ce3a8}
+#listenVatsimLink {right: 125px;}
+img.airline-logo {
+  display: none !important;
+}
+</style>
+</head>
+<body>
+<div class="background"></div><div class="shade"></div>
+<a class="discord" id="listenVatsimLink" href="https://listen.vatsim.net" target="_blank" rel="noopener">◉<span>ListenToVATSIM</span></a>
+<a class="discord" href="https://discord.gg/RTrR5GuUbf" id="discordLink" target="_blank" rel="noopener">◉ <span>Discord</span></a>
+<header class="hero"><div class="hero-inner"><h1><span>Liveboard</span> VATSIM</h1><p>Live air traffic — search for any airport worldwide</p></div></header>
+
+<section class="network-bar" aria-label="VATSIM network live status">
+  <div class="network-item"><span class="network-label">ONLINE PILOTS</span><strong class="network-value" id="networkPilots">—</strong></div>
+  <div class="network-item"><span class="network-label">CONTROLLERS</span><strong class="network-value" id="networkControllers">—</strong></div>
+  <div class="network-item"><span class="network-label">UTC</span><strong class="network-value" id="utcClock">--:--:--Z</strong></div>
+  <div class="network-item"><span class="network-label">BUSIEST AIRPORT</span><strong class="network-value" id="busiestAirport">—</strong><small id="busiestAirportCount" class="network-label">Waiting for live data</small></div>
+</section>
+
+<main class="landing">
+  <section class="search-area">
+    <label class="search-wrap"><span class="search-icon">⌕</span>
+      <input id="airportSearch" type="search" autocomplete="off" placeholder="Airport name or ICAO code... e.g. EDDF or Frankfurt" aria-label="Airport name or ICAO code">
+      <button id="clearSearch" class="clear-search" type="button" aria-label="Suche leeren" hidden>×</button>
+    </label>
+    <div id="suggestions" class="suggestions" hidden></div>
+    <div class="popular-label">POPULAR AIRPORTS</div>
+    <div class="airport-chips" id="airportChips">
+      <button data-code="EDDF"><b>EDDF</b> Frankfurt</button><button data-code="EGLL"><b>EGLL</b> London</button>
+      <button data-code="KJFK"><b>KJFK</b> New York</button><button data-code="OMDB"><b>OMDB</b> Dubai</button>
+      <button data-code="EHAM"><b>EHAM</b> Amsterdam</button><button data-code="LFPG"><b>LFPG</b> Paris</button>
+      <button data-code="LEMD"><b>LEMD</b> Madrid</button><button data-code="VHHH"><b>VHHH</b> Hong Kong</button>
+    </div>
+  </section>
+
+  <section class="dashboard" id="results" hidden aria-live="polite">
+    <div class="topbar">
+      <div class="airport-ident"><span class="plane-mark">✈</span><div><span class="eyebrow">VATSIM LIVE FLIGHTBOARD</span><h2 id="airportTitle">EDDF · Frankfurt am Main</h2></div></div>
+      <div class="top-actions"><button id="eventsButton" class="action-btn">▦ Events</button><button id="refreshButton" class="action-btn">⟳ Refresh</button></div>
+    </div>
+    <div class="airport-location">⌖ <b id="airportCode">EDDF</b><span>·</span><span id="airportLocation">Frankfurt, Germany</span></div>
+    <div class="stats-grid">
+      <article class="stat-card"><div>↗ DEPARTURES</div><strong id="departureCount">0</strong></article>
+      <article class="stat-card"><div>↙ ARRIVALS</div><strong class="green" id="arrivalCount">0</strong></article>
+      <article class="stat-card"><div>◉ ON GROUND</div><strong class="orange" id="groundCount">0</strong></article>
+      <article class="stat-card"><div>◉ ATC</div><strong class="yellow" id="atcCount">0</strong></article>
+      <article class="stat-card"><div>♧ VATSIM ONLINE</div><strong class="muted" id="onlineCount">—</strong></article>
+    </div>
+    <section class="event-strip" id="eventStrip" aria-live="polite"><span class="event-tag">▣ UPCOMING</span><b class="event-name" id="eventName">Loading VATSIM events…</b><span class="event-time" id="eventTime">Connecting to events API</span></section>
+    <section class="info-panel"><h3>◉ AIRPORT ATIS <span class="count-pill" id="atisCount">0</span></h3><div id="atisList" class="pill-list"><span class="empty">Loading ATIS…</span></div></section>
+    <section class="info-panel"><h3>◉ ATC ONLINE — <span id="atcAirport">EDDF</span></h3><div id="atcList" class="pill-list"><span class="empty">Loading ATC…</span></div></section>
+    <div class="tabs" role="tablist"><button class="tab active" data-tab="departures" role="tab" aria-selected="true">✈ DEPARTURES <span id="departureTabCount">0</span></button><button class="tab" data-tab="arrivals" role="tab" aria-selected="false">⌁ ARRIVALS <span id="arrivalTabCount">0</span></button></div>
+    <div class="table-wrap"><table><thead><tr><th>CALLSIGN</th><th>TYPE</th><th id="routeHeading">DESTINATION</th><th>ALTITUDE</th><th>GS</th><th>STATUS</th><th></th></tr></thead><tbody id="flightRows"><tr><td colspan="7">Loading traffic…</td></tr></tbody></table></div>
+    <p class="updated" id="updatedAt">Waiting for live data…</p>
+  </section>
+  <p class="error" id="error" hidden></p>
+</main>
+
+<div class="detail-modal" id="detailModal" hidden>
+  <div class="detail-backdrop" data-close-modal></div>
+  <section class="detail-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" type="button" aria-label="Close" data-close-modal>×</button>
+    <span class="eyebrow" id="modalEyebrow">VATSIM LIVE DETAILS</span>
+    <h2 id="modalTitle">Details</h2>
+    <div id="modalContent" class="modal-content"></div>
+  </section>
+</div>
+
+<footer>VATSIM Live Data · Simulation only – not real air traffic</footer>
+
+<script>
+const API="https://data.vatsim.net/v3/vatsim-data.json";
+const AIRPORTS=[
+ ["EDDF","Frankfurt Main Airport","Frankfurt am Main, DE"],["EDDL","Düsseldorf Airport","Düsseldorf, DE"],["EDDM","Munich Airport","Munich, DE"],["EDDH","Hamburg Airport","Hamburg, DE"],["EDDL","Düsseldorf Airport","Düsseldorf, DE"],["EDLW","Dortmund Airport","Dortmund, DE"],
+ ["EGLL","London Heathrow Airport","London, UK"],["EGKK","London Gatwick Airport","London, UK"],["EIDW","Dublin Airport","Dublin, Ireland"],["EHAM","Amsterdam Airport Schiphol","Amsterdam, NL"],["LFPG","Paris Charles de Gaulle","Paris, France"],["LEMD","Adolfo Suárez Madrid–Barajas","Madrid, Spain"],
+ ["KJFK","John F. Kennedy International","New York, USA"],["KLAX","Los Angeles International","Los Angeles, USA"],["KORD","Chicago O’Hare International","Chicago, USA"],["KSFO","San Francisco International","San Francisco, USA"],["OMDB","Dubai International","Dubai, UAE"],["VHHH","Hong Kong International","Hong Kong"],["RJTT","Tokyo Haneda Airport","Tokyo, Japan"],["YSSY","Sydney Airport","Sydney, Australia"]
+];
+const $=id=>document.getElementById(id);
+let selectedAirport=null,latestData=null,activeTab="departures",refreshTimer=null,activeSuggestion=-1;
+const search=$("airportSearch"),suggestions=$("suggestions");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function airportInfo(code){return AIRPORTS.find(a=>a[0]===code)||[code,code+" Airport","Location not available"];}
+function showSuggestions(query){
+ const q=query.trim().toLowerCase(); $("clearSearch").hidden=!query;
+ if(!q){suggestions.hidden=true;suggestions.innerHTML="";return;}
+ const matches=AIRPORTS.filter(a=>a.some(v=>v.toLowerCase().includes(q))).slice(0,7);
+ if(/^[a-z0-9]{4}$/i.test(q)&&!matches.some(a=>a[0]===q.toUpperCase()))matches.unshift([q.toUpperCase(),q.toUpperCase()+" Airport","ICAO code"]);
+ suggestions.innerHTML=matches.length?matches.map((a,i)=>`<button class="suggestion${i===activeSuggestion?" active":""}" type="button" data-code="${esc(a[0])}"><span class="suggestion-code">${esc(a[0])}</span><span class="suggestion-info"><b>${esc(a[1])}</b><small>⌖ ${esc(a[2])}</small></span><span class="suggestion-arrow">›</span></button>`).join(""):`<div class="suggestion"><span class="suggestion-info"><b>No airport found</b><small>Try an ICAO code with four characters</small></span></div>`;
+ suggestions.hidden=false;
+}
+function chooseAirport(code){
+ code=String(code).trim().toUpperCase();
+ if(!/^[A-Z0-9]{4}$/.test(code)){showError("Bitte gib einen gültigen ICAO-Code mit 4 Zeichen ein.");return;}
+ selectedAirport=code;const info=airportInfo(code);
+ $("error").hidden=true;$("results").hidden=false;
+ $("airportTitle").textContent=code+" · "+info[1];$("airportCode").textContent=code;$("airportLocation").textContent=info[2];$("atcAirport").textContent=code;
+ search.value=code;suggestions.hidden=true;$("clearSearch").hidden=false;
+ $("atisList").innerHTML='<span class="empty">Loading ATIS…</span>';$("atcList").innerHTML='<span class="empty">Loading ATC…</span>';
+ loadTraffic();loadEvents();clearInterval(refreshTimer);refreshTimer=setInterval(loadTraffic,60000);
+ $("results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showError(msg){$("error").textContent=msg;$("error").hidden=false;}
+function setTab(tab){activeTab=tab;document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on));});renderTable();}
+function openDetails(kind,title,fields){
+ $("modalEyebrow").textContent=kind.toUpperCase()+" · VATSIM LIVE DATA";
+ $("modalTitle").textContent=title;
+ $("modalContent").innerHTML=fields.map(([label,value,wide])=>`<div class="modal-field${wide?" wide":""}"><small>${esc(label)}</small><strong>${esc(value??"—")}</strong></div>`).join("");
+ $("detailModal").hidden=false;
+}
+function closeDetails(){ $("detailModal").hidden=true; }
+function showPilotDetails(p){
+ const fp=p.flight_plan||{};
+ openDetails("Pilot",p.callsign||"Flight details",[
+  ["Callsign",p.callsign],["Pilot",p.name],["CID",p.cid],["Aircraft",fp.aircraft||fp.aircraft_short],
+  ["Departure",fp.departure],["Arrival",fp.arrival],["Route",fp.route||"—",true],
+  ["Altitude",`${p.altitude??"—"} ft`],["Groundspeed",`${p.groundspeed??"—"} kt`],["Heading",`${p.heading??"—"}°`],
+  ["Transponder",p.transponder],["Cruise speed",fp.cruise_tas?`${fp.cruise_tas} kt`:"—"]
+ ]);
+}
+function showControllerDetails(c){
+ openDetails("Controller",c.callsign||"Controller details",[
+  ["Callsign",c.callsign],["Name",c.name],["CID",c.cid],["Frequency",c.frequency],
+  ["Facility",c.facility],["Rating",c.rating],["Logon",c.logon_time],["Last update",c.last_updated]
+ ]);
+}
+function showAtisDetails(a){
+ const text=Array.isArray(a.text_atis)?a.text_atis.join("\\n"):a.text_atis;
+ openDetails("ATIS",a.callsign||"ATIS",[
+  ["Callsign",a.callsign],["Frequency",a.frequency],["ATIS code",a.atis_code],
+  ["Information",text||"No ATIS text available",true],["Last update",a.last_updated],["Logon",a.logon_time]
+ ]);
+}
+function atisTitle(a){
+ const call=String(a.callsign||"").toUpperCase();
+ const match=call.match(/(?:^|_)([DA])_?ATIS$|ATIS_?([DA])$/);
+ const direction=(match&&(match[1]||match[2]))||"";
+ return direction?`ATIS ${direction}`:"ATIS";
+}
+function airlineIdentity(callsign){
+ const prefix=String(callsign).toUpperCase().split(/[0-9]/)[0];
+ const airlines={DLH:["LH","Lufthansa"],AUA:["OS","Austrian Airlines"],SWR:["LX","SWISS"],BAW:["BA","British Airways"],AFR:["AF","Air France"],KLM:["KL","KLM"],EZY:["U2","easyJet"],RYR:["FR","Ryanair"],WZZ:["W6","Wizz Air"],CFG:["DE","Condor"],EWG:["EW","Eurowings"],TAP:["TP","TAP Air Portugal"],IBE:["IB","Iberia"],VIR:["VS","Virgin Atlantic"],UAE:["EK","Emirates"],QTR:["QR","Qatar Airways"],SIA:["SQ","Singapore Airlines"],ACA:["AC","Air Canada"],UAL:["UA","United Airlines"],AAL:["AA","American Airlines"],DAL:["DL","Delta Air Lines"],SAS:["SK","SAS"],FIN:["AY","Finnair"],LOT:["LO","LOT Polish Airlines"]};
+ const found=airlines[prefix];return found?{code:found[0],name:found[1],logo:`https://soaringsymbols.org/api/airlines/${found[0]}/logo.png?size=192&viewbox=auto`}:{code:"",name:"VATSIM / Other operator",logo:""};
+}
+function flightPhase(p,tab){
+ const alt=Number(p.altitude||0),gs=Number(p.groundspeed||0),isArrival=tab==="arrivals";
+ if(isArrival){
+  if(alt<1000&&gs<1)return {key:"onblock",label:"ONBLOCK"};
+  if(alt<1000&&gs<50)return {key:"landed",label:"LANDED"};
+  if(alt<3500)return {key:"approaching",label:"APPROACHING"};
+  if(alt<10000)return {key:"descending",label:"DESCENDING"};
+  return {key:"enroute",label:"ENROUTE"};
+ }
+ if(alt<1000&&gs<1)return {key:"gate",label:"AT GATE"};
+ if(alt<1000&&gs<8)return {key:"pushback",label:"PUSHBACK"};
+ if(alt<1000&&gs<50)return {key:"departing",label:"DEPARTING"};
+ if(alt<3500)return {key:"departing",label:"DEPARTING"};
+ return {key:"enroute",label:"ENROUTE"};
+}
+function renderTable(){
+ if(!latestData)return;
+ const flights=activeTab==="departures"?latestData.departures:latestData.arrivals;
+ $("routeHeading").textContent=activeTab==="departures"?"DESTINATION":"ORIGIN";
+ $("flightRows").innerHTML=flights.length?flights.slice(0,60).map((p,i)=>{
+  const fp=p.flight_plan||{},other=activeTab==="departures"?fp.arrival:fp.departure;
+  const alt=Number(p.altitude||0),gs=Number(p.groundspeed||0),airborne=alt>=1000||gs>=50;
+  const type=fp.aircraft_short||fp.aircraft||"—";
+  const phase=flightPhase(p,activeTab);
+  const airline=airlineIdentity(p.callsign||"");
+  return `<tr><td>${airline.logo?`<img class="airline-logo" src="${airline.logo}" alt="${esc(airline.name)} logo" title="${esc(airline.name)}" loading="lazy" onerror="this.remove()">`:``}<button class="flight-link" type="button" data-pilot-detail="${i}">${esc(p.callsign||"Unknown")}</button></td><td>${esc(type)}</td><td><b>${esc(other||"—")}</b></td><td>FL${String(Math.round(alt/100)).padStart(3,"0")}</td><td>${gs} kt</td><td><span class="flight-status ${phase.key}" title="Estimated from live altitude and groundspeed">${phase.label}</span></td><td><button class="details-btn" data-detail="${i}">Details ›</button></td></tr><tr class="detail-row" id="detail-${i}" hidden><td colspan="7">Pilot: ${esc(p.name||"Unknown")} · Callsign: ${esc(p.callsign)} · Airline: ${esc(airline.name)} · Aircraft: ${esc(fp.aircraft||"—")} · Route: ${esc(fp.departure||"—")} → ${esc(fp.arrival||"—")} · Cruise: ${esc(fp.cruise_tas||"—")} kt</td></tr>`;
+ }).join(""):'<tr><td colspan="7" class="empty">No flights currently listed for this airport.</td></tr>';
+}
+async function loadTraffic(){
+ if(!selectedAirport)return;
+ $("updatedAt").textContent="Updating live VATSIM data…";
+ try{
+  const response=await fetch(API,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();latestData=data;
+  const pilots=data.pilots||[],controllers=data.controllers||[],atis=data.atis||[];
+  const arrivals=pilots.filter(p=>p.flight_plan&&String(p.flight_plan.arrival||"").toUpperCase()===selectedAirport);
+  const departures=pilots.filter(p=>p.flight_plan&&String(p.flight_plan.departure||"").toUpperCase()===selectedAirport);
+  const localAtc=controllers.filter(c=>String(c.callsign||"").toUpperCase().startsWith(selectedAirport+"_"));
+  const localAtis=atis.filter(a=>String(a.callsign||"").toUpperCase().startsWith(selectedAirport+"_"));
+  const onGround=pilots.filter(p=>{
+  const fp=p.flight_plan||{};
+  const isLocalFlight=
+    String(fp.departure||"").toUpperCase()===selectedAirport ||
+    String(fp.arrival||"").toUpperCase()===selectedAirport;
+
+  return isLocalFlight &&
+    Number(p.altitude||0)<1000 &&
+    Number(p.groundspeed||0)<50;
+}).length;
+  $("departureCount").textContent=departures.length;$("arrivalCount").textContent=arrivals.length;$("groundCount").textContent=onGround;
+  $("atcCount").textContent=localAtc.length;$("onlineCount").textContent=(data.general&&data.general.connected_clients)|| (pilots.length+controllers.length+atis.length);
+  $("departureTabCount").textContent=departures.length;$("arrivalTabCount").textContent=arrivals.length;
+  $("atisCount").textContent=localAtis.length;
+  $("atisList").innerHTML=localAtis.length?localAtis.map((a,i)=>`<button type="button" class="data-pill click-entry" data-atis-detail="${i}"><b>● ${esc(atisTitle(a))}</b></button>`).join(""):'<span class="empty">No ATIS currently online for this airport.</span>';
+  $("atcList").innerHTML=localAtc.length?localAtc.map((c,i)=>{const type=(c.callsign||"").split("_").pop();const cls=/APP|DEP|CTR|ACC/.test(type)?"app":"atc";return `<button type="button" class="data-pill ${cls} click-entry" data-controller-detail="${i}"><b>● ${esc(c.callsign)}</b> ${esc(c.frequency||"—")} <small>${esc(type)}</small></button>`;}).join(""):'<span class="empty">No ATC currently online for this airport.</span>';
+  latestData.departures=departures;latestData.arrivals=arrivals;latestData.localControllers=localAtc;latestData.localAtis=localAtis;renderTable();
+  $("updatedAt").textContent="LIVE · Last updated "+new Date().toLocaleTimeString();
+  $("error").hidden=true;
+ }catch(err){
+  $("updatedAt").textContent="Connection unavailable · "+new Date().toLocaleTimeString();
+  showError("VATSIM-Daten konnten nicht geladen werden. Bitte Internetverbindung prüfen oder später erneut versuchen.");
+ }
+}
+let upcomingEventUrl="";
+function eventAirportCodes(event){
+  const list=Array.isArray(event.airports)?event.airports:[];
+  return list.map(a=>typeof a==="string"?a:(a?.icao||a?.code||a?.airport||"")).map(v=>String(v).toUpperCase()).filter(Boolean);
+}
+function nextFrankfurtFriday(now=new Date()){
+  const start=new Date(now);
+  const day=start.getUTCDay();
+  let daysUntilFriday=(5-day+7)%7;
+  start.setUTCDate(start.getUTCDate()+daysUntilFriday);
+  start.setUTCHours(18,0,0,0);
+  const end=new Date(start.getTime()+2*60*60*1000);
+  if(now>=end){start.setUTCDate(start.getUTCDate()+7);end.setTime(start.getTime()+2*60*60*1000);}
+  return {name:"Frankfurt Friday",start_time:start.toISOString(),end_time:end.toISOString(),airports:["EDDF"],link:"https://my.vatsim.net/events",recurring:true};
+}
+function showEvent(event){
+  const strip=$("eventStrip"), name=$("eventName"), time=$("eventTime");
+  const start=new Date(event.start_time), end=new Date(event.end_time||event.start_time);
+  const date=start.toLocaleDateString(undefined,{weekday:"short",day:"2-digit",month:"short",timeZone:"UTC"});
+  const fmt=d=>d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",timeZone:"UTC",hour12:false})+"Z";
+  name.textContent=event.name;
+  time.textContent=[date,fmt(start)+"–"+fmt(end),eventAirportCodes(event).join(" · ")].filter(Boolean).join(" · ");
+  upcomingEventUrl=typeof event.link==="string"&&event.link.startsWith("https://")?event.link:"https://my.vatsim.net/events";
+  strip.classList.add("has-event");strip.setAttribute("role","link");strip.setAttribute("tabindex","0");
+  strip.title="Open event details";
+}
+function showNoEvent(airport){
+  $("eventName").textContent="No upcoming event for "+airport;
+  $("eventTime").textContent="No event currently listed for this airport";
+  $("eventStrip").classList.remove("has-event");
+  $("eventStrip").removeAttribute("role");$("eventStrip").removeAttribute("tabindex");
+  upcomingEventUrl="";
+}
+async function loadEvents(){
+  const strip=$("eventStrip"), name=$("eventName"), time=$("eventTime");
+  if(!selectedAirport){
+    name.textContent="Select an airport to see its next event";
+    time.textContent="Airport-specific events";
+    strip.classList.remove("has-event");strip.removeAttribute("role");strip.removeAttribute("tabindex");
+    upcomingEventUrl="";return;
+  }
+  name.textContent="Loading events for "+selectedAirport+"…";
+  time.textContent="Checking airport events";
+  try{
+    const response=await fetch("https://my.vatsim.net/api/v2/events/latest",{cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const payload=await response.json();
+    const now=Date.now();
+    const events=(Array.isArray(payload.data)?payload.data:[])
+      .filter(event=>event&&event.name&&event.start_time&&new Date(event.end_time||event.start_time).getTime()>=now)
+      .filter(event=>eventAirportCodes(event).includes(selectedAirport));
+    if(selectedAirport==="EDDF")events.push(nextFrankfurtFriday(new Date(now)));
+    events.sort((a,b)=>new Date(a.start_time)-new Date(b.start_time));
+    if(!events.length){showNoEvent(selectedAirport);return;}
+    showEvent(events[0]);
+  }catch(error){
+    if(selectedAirport==="EDDF")showEvent(nextFrankfurtFriday(new Date()));
+    else{
+      name.textContent="Events unavailable for "+selectedAirport;
+      time.textContent="Please try again later";
+      strip.classList.remove("has-event");strip.removeAttribute("role");strip.removeAttribute("tabindex");
+      upcomingEventUrl="";
+    }
+  }
+}
+function openUpcomingEvent(){if(upcomingEventUrl)window.open(upcomingEventUrl,"_blank","noopener");}
+$("eventStrip").addEventListener("click",openUpcomingEvent);
+$("eventStrip").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&upcomingEventUrl){e.preventDefault();openUpcomingEvent();}});
+loadEvents();
+setInterval(loadEvents,10*60*1000);
+
+async function loadNetworkBar(){
+  $("utcClock").textContent=new Date().toISOString().slice(11,19)+"Z";
+  try{
+    const response=await fetch(API,{cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const data=await response.json();
+    $("networkPilots").textContent=(data.pilots||[]).length.toLocaleString("en-US");
+    $("networkControllers").textContent=(data.controllers||[]).length.toLocaleString("en-US");
+    const counts=new Map();
+    for(const pilot of (data.pilots||[])){
+      const fp=pilot.flight_plan||{};
+      for(const code of [fp.departure,fp.arrival]){
+        const airport=String(code||"").trim().toUpperCase();
+        if(/^[A-Z0-9]{4}$/.test(airport))counts.set(airport,(counts.get(airport)||0)+1);
+      }
+    }
+    const busiest=[...counts.entries()].sort((a,b)=>b[1]-a[1])[0];
+    $("busiestAirport").textContent=busiest?busiest[0]:"—";
+    $("busiestAirportCount").textContent=busiest?`${busiest[1]} active flight plans`:"No flight plans";
+  }catch(error){
+    $("networkPilots").textContent="—";
+    $("networkControllers").textContent="—";
+    $("busiestAirport").textContent="—";
+    $("busiestAirportCount").textContent="Live data unavailable";
+  }
+}
+loadNetworkBar();
+setInterval(loadNetworkBar,60000);
+setInterval(()=>$("utcClock").textContent=new Date().toISOString().slice(11,19)+"Z",1000);
+
+search.addEventListener("input",()=>{activeSuggestion=-1;showSuggestions(search.value);});
+search.addEventListener("keydown",e=>{
+ const items=[...suggestions.querySelectorAll(".suggestion[data-code]")];
+ if(e.key==="ArrowDown"&&items.length){e.preventDefault();activeSuggestion=(activeSuggestion+1)%items.length;showSuggestions(search.value);}
+ else if(e.key==="ArrowUp"&&items.length){e.preventDefault();activeSuggestion=(activeSuggestion-1+items.length)%items.length;showSuggestions(search.value);}
+ else if(e.key==="Escape")suggestions.hidden=true;
+ else if(e.key==="Enter"){e.preventDefault();const active=items[activeSuggestion];if(active)chooseAirport(active.dataset.code);else{const q=search.value.trim().toUpperCase();const found=AIRPORTS.find(a=>a[0]===q||a[1].toUpperCase()===q);chooseAirport(found?found[0]:q);}}
+});
+suggestions.addEventListener("click",e=>{const b=e.target.closest("[data-code]");if(b)chooseAirport(b.dataset.code);});
+$("clearSearch").addEventListener("click",()=>{search.value="";search.focus();showSuggestions("");});
+$("airportChips").addEventListener("click",e=>{const b=e.target.closest("[data-code]");if(b)chooseAirport(b.dataset.code);});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab);});
+$("flightRows").addEventListener("click",e=>{
+ const detailButton=e.target.closest("[data-detail]");
+
+ if(detailButton){
+  const row=$("detail-"+detailButton.dataset.detail);
+  if(row){
+   row.hidden=!row.hidden;
+   detailButton.textContent=row.hidden?"Details ›":"Close ×";
+  }
+  return;
+ }
+
+ const b=e.target.closest("[data-pilot-detail]");
+ if(b){
+  const index=Number(b.dataset.pilotDetail);
+  const p=(activeTab==="departures"?latestData.departures:latestData.arrivals)[index];
+  if(p)showPilotDetails(p);
+ }
+});
+$("atcList").addEventListener("click",e=>{const b=e.target.closest("[data-controller-detail]");if(b){const c=latestData?.localControllers?.[Number(b.dataset.controllerDetail)];if(c)showControllerDetails(c);}});
+$("atisList").addEventListener("click",e=>{const b=e.target.closest("[data-atis-detail]");if(b){const a=latestData?.localAtis?.[Number(b.dataset.atisDetail)];if(a)showAtisDetails(a);}});
+$("detailModal").addEventListener("click",e=>{if(e.target.closest("[data-close-modal]"))closeDetails();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetails();});
+$("refreshButton").addEventListener("click",loadTraffic);
+$("eventsButton").addEventListener("click",()=>window.open("https://my.vatsim.net/events","_blank","noopener"));
+document.addEventListener("click",e=>{if(!e.target.closest(".search-area"))suggestions.hidden=true;});
+</script>
+</body>
+</html>
