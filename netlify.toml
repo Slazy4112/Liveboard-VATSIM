@@ -1,0 +1,5 @@
+[[redirects]]
+  from = "https://liveboardvatsim.netlify.app/*"
+  to = "https://liveboardvatsim.de/:splat"
+  status = 301
+  force = true
